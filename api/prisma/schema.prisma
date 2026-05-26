@@ -1,0 +1,83 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id
+  name      String
+  role      String
+  company   String
+  token     String   @unique
+  alerts    Alert[]  @relation("AssignedAlerts")
+}
+
+model Device {
+  device_id        String    @id
+  type             String
+  company          String
+  name             String
+  location         String
+  timezone         String
+  floor_count      Int?
+  installed_date   String
+  reading_types    String    // JSON string array
+  alert_thresholds String    // JSON object mapping thresholds
+
+  readings         Reading[]
+  alerts           Alert[]
+}
+
+model Reading {
+  id                     Int      @id @default(autoincrement())
+  device_id              String
+  device                 Device   @relation(fields: [device_id], references: [device_id])
+  timestamp              Int
+  input_name             String
+  input_value            Float
+  is_breached            Boolean  @default(false)
+  breached_threshold_key String?  // e.g. "current_high"
+}
+
+model Alert {
+  id                     String          @id
+  device_id              String
+  device                 Device          @relation(fields: [device_id], references: [device_id])
+  timestamp              Int
+  alert_type             String
+  severity               String          // critical | warning | info
+  status                 String          // new | acknowledged | resolved | dismissed
+  assigned_to            String?
+  assignee               User?           @relation("AssignedAlerts", fields: [assigned_to], references: [id])
+  acknowledged_at        Int?
+  resolved_at            Int?
+  resolution_type        String?         // fixed | false_alarm | known_issue | deferred | cannot_reproduce
+  resolution_root_cause  String?
+  resolution_action_taken String?
+  resolution_preventive_measures String?
+  resolution_time_spent_minutes Int?
+  reading_value          Float?
+  reading_name           String?
+  threshold              Float?
+  
+  timeline               TimelineEvent[]
+}
+
+model TimelineEvent {
+  id         Int      @id @default(autoincrement())
+  alert_id   String
+  alert      Alert    @relation(fields: [alert_id], references: [id], onDelete: Cascade)
+  timestamp  Int
+  action     String   // created | acknowledged | assigned | resolved | dismissed | reopened | note
+  user_name  String   // Recorded operator's name
+  details    String   // Summary of the change
+  note       String?  // Optional text comment
+}
+
+model MessageHash {
+  hash       String   @id // Hash of normalized message fields to prevent ingestion duplicates
+  timestamp  Int
+}
