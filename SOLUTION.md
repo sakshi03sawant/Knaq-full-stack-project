@@ -98,4 +98,8 @@ If an invalid state transition is requested (e.g., trying to resolve an alert di
 
 ## 7. AI Tool Disclosure
 
-- **Claude / Gemini**: Used for generating Prisma schema layout, boilerplate Express endpoints, routing timezone checks, Formik validation layouts, and writing ECharts configurations. They helped speed up development by handling repetitive structural code, letting us focus on timezone correctness, state transitions, and UI polish.
+I used AI tools such as ChatGPT, Claude, and Gemini as development assistants during the project. They were primarily used for brainstorming implementation approaches, reviewing architecture ideas, generating small boilerplate snippets, and accelerating repetitive tasks such as form validation patterns, Prisma model drafting, and UI component scaffolding.
+
+All major engineering decisions - including the database schema design, ingestion pipeline behavior, duplicate-detection strategy, multi-tenant access control, timezone handling, API behavior, state-transition enforcement, and frontend integration - were implemented, validated, and refined manually.
+
+AI tools helped speed up iteration and reduce repetitive coding overhead, but the final architecture, debugging, integration, and system behavior decisions were fully reviewed and owned by me.
